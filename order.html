@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Customer Bill</title>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="style.css" media="screen" type="text/css" />
+<script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/2.0.3/jquery.min.js"></script>
+<script type="text/javascript" src="jquery.store.js"></script>
+<style>
+body {
+    background-color: black;
+    color: white;
+}
+/* Hide countdown timer when printing */
+@media print {
+    #countdown-timer {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body id="checkout-page">
+
+<div id="site">
+	<header id="masthead">
+		<h1></h1>
+	</header>
+	<div id="content">
+		<h1>-------- Snack Rush --------</h1>
+
+			<table id="checkout-cart" class="shopping-cart">
+			  <thead>
+				<tr>
+					<th scope="col">Item</th>
+					<th scope="col">Qty</th>
+					<th scope="col">Price(per Product)</th>
+				</tr>
+			  </thead>
+			  <tbody>
+			  
+			  </tbody>
+			</table>
+		 	<div id="pricing">
+				<p id="sub-total">
+					<strong>Subtotal</strong>: <span id="stotal"></span>
+				</p>
+				<p id="delivery-charge">
+					<strong>Delivery Charge</strong>: <span id="dcharge"></span>
+				</p>
+				<p id="grand-total">
+					<strong>Total</strong>: <span id="gtotal"></span>
+				</p>
+		 	</div>
+		
+		
+		 
+		 
+
+	</div>
+	
+	<div>
+		<button onclick="window.print()">order voucher</button>
+		<div id="countdown-timer" style="margin-top: 20px; font-size: 24px; color: rgb(187, 220, 221);">
+			Time remaining: <span id="timer">15:00</span>
+		</div>
+  	</div>
+
+</div>
+
+<script>
+function displayOrder() {
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const cartItems = document.querySelector('#checkout-cart tbody');
+    const totalSpan = document.getElementById('stotal');
+    const deliverySpan = document.getElementById('dcharge');
+    const grandTotalSpan = document.getElementById('gtotal');
+    cartItems.innerHTML = '';
+    let subtotal = 0;
+
+    cart.forEach((item) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${item.name}</td>
+            <td>${item.qty}</td>
+            <td>৳ ${item.price}</td>
+        `;
+        cartItems.appendChild(row);
+        subtotal += item.price * item.qty;
+    });
+
+    totalSpan.textContent = `৳ ${subtotal.toFixed(2)}`;
+    
+    // Get delivery charge from localStorage
+    const deliveryCharge = parseFloat(localStorage.getItem('deliveryCharge')) || 0;
+    deliverySpan.textContent = `৳ ${deliveryCharge.toFixed(2)}`;
+    
+    const grandTotal = subtotal + deliveryCharge;
+    grandTotalSpan.textContent = `৳ ${grandTotal.toFixed(2)}`;
+}
+
+// Countdown timer function
+function startCountdown() {
+    let timeLeft = 15 * 60; // 15 minutes in seconds
+    const timerElement = document.getElementById('timer');
+
+    const countdownInterval = setInterval(() => {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+        if (timeLeft <= 0) {
+            clearInterval(countdownInterval);
+            timerElement.textContent = '00:00';
+            alert('Time is up! Your order is ready.');
+        } else {
+            timeLeft--;
+        }
+    }, 1000);
+}
+
+// Display order and start countdown on page load
+$(document).ready(function() {
+    displayOrder();
+    startCountdown();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Edit Products - Snack Rush</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: Arial, sans-serif;
+        }
+        .navbar {
+            background-color: #32555f;
+            color: white;
+        }
+        .navbar-brand {
+            color: white !important;
+        }
+        .product-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            background-color: white;
+        }
+        .product-card img {
+            max-width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+        .edit-mode input, .edit-mode textarea {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        .admin-controls button {
+            margin: 5px;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .admin-controls .edit-btn {
+            background-color: #ffc107;
+            color: #000;
+        }
+        .admin-controls .save-btn {
+            background-color: #28a745;
+            color: white;
+        }
+        .admin-controls .cancel-btn {
+            background-color: #6c757d;
+            color: white;
+        }
+        .admin-controls .remove-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+        .add-product-btn {
+            background-color: #007bff;
+            color: white;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <a class="navbar-brand" href="index.html">
+        <img src="https://img.icons8.com/color/48/000000/food.png" alt="Snack Rush Logo" width="40" height="40" class="d-inline-block align-top">
+        Snack Rush - Admin Panel
+    </a>
+    <div class="ml-auto">
+        <button class="btn btn-outline-light" onclick="logout()">Logout</button>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <h2>Edit Products</h2>
+    <button class="btn add-product-btn" onclick="addNewProduct()">Add New Product</button>
+    <div id="products-list" class="row">
+        <!-- Products will be loaded here -->
+    </div>
+</div>
+
+<script>
+let products = JSON.parse(localStorage.getItem('products')) || [];
+
+// Check if admin is logged in
+if (localStorage.getItem('isAdmin') !== 'true') {
+    alert('Access denied. Please login as admin.');
+    window.location.href = 'login.html';
+}
+
+// Load products from localStorage or initialize if not present
+if (products.length === 0) {
+    // Default products (all from index.html)
+    products = [
+        { name: 'Burger(large)', price: '190', img: 'https://images.deliveryhero.io/image/fd-bd/Products/8804122.jpg?width=%s', h3: 'Burger(large)', priceDisplay: '৳ 190' },
+        { name: 'Classic Combo', price: '999', img: 'https://www.pizzahutbd.com/attached_images/deals/108/Classic-Combo-2_OLO-Banner.jpg', h3: 'Classic Combo', priceDisplay: '৳ 999' },
+        { name: 'Orosh Biriyani', price: '140', img: 'https://i.ytimg.com/vi/OFHHau--nys/maxresdefault.jpg', h3: 'Orosh Biriyani', priceDisplay: '৳ 140' },
+        { name: 'Fried Chicken & French Fries', price: '320', img: 'https://images.pexels.com/photos/12118979/pexels-photo-12118979.jpeg', h3: 'Chicken & Fries', priceDisplay: '৳ 320' },
+        { name: 'Burger(Small)', price: '130', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSTEDNZEj-PJhWqIeglxMBOpbaK-9-a--adFg&s', h3: 'Burger(Small)', priceDisplay: '৳ 130' },
+        { name: 'Chicken Shawarma', price: '110', img: 'https://fishandmeat.hk/wp-content/uploads/2025/05/arabic-chicken-shawarma-sandwich-recipe-1747792750.jpg', h3: 'Shawarma', priceDisplay: '৳ 110' },
+        { name: '4 Pizza Deal', price: '1199', img: 'https://www.pizzahutbd.com/attached_images/deals/107/WhatsApp%20Image%202025-07-31%20at%205.52.54%20PM%20(1).jpeg', h3: '4 Pizza Deal', priceDisplay: '৳ 1199' },
+        { name: 'Momos', price: '140', img: 'https://tarasmulticulturaltable.com/wp-content/uploads/2019/07/Meat-Filled-Momos-9-of-10.jpg', h3: 'Momos', priceDisplay: '৳ 140' },
+        { name: 'Avocado Salad', price: '320', img: 'https://www.gimmesomeoven.com/wp-content/uploads/2023/06/Zaatar-Salad-8-1.jpg', h3: 'Avocado Salad', priceDisplay: '৳ 320' },
+        { name: 'Chicken, Rice, and Vegetable Skillet', price: '280', img: 'https://www.averiecooks.com/wp-content/uploads/2019/01/chickenriceveg-2.jpg', h3: 'Chicken, Rice, and Vegetable Skillet', priceDisplay: '৳ 280' },
+        { name: 'Vegetable Egg Fried Rice', price: '220', img: 'https://www.carolinescooking.com/wp-content/uploads/2016/01/vegetable-egg-fried-rice-photo-1.jpg', h3: 'Vegetable Egg Fried Rice', priceDisplay: '৳ 220' },
+        { name: 'Vegetable Fried Rice', price: '120', img: 'https://omnivorescookbook.com/wp-content/uploads/2023/06/230515_Vegetable-Fried-Rice_550.jpg', h3: 'Vegetable Fried Rice', priceDisplay: '৳ 120' },
+        { name: 'Haji Biriyani', price: '160', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSuoUvKzwdfm1i2M5xOuMcnBx5pJQb6M2DCyg&s', h3: 'Haji Biriyani', priceDisplay: '৳ 160' },
+        { name: 'Chicken Dum Biriyani', price: '380', img: 'https://static.toiimg.com/thumb/54308405.cms?imgsize=510571&width=800&height=800', h3: 'Chicken Dum Biriyani', priceDisplay: '৳ 380' },
+        { name: 'Mutton Kacchi Biriyani', price: '370', img: 'https://salsabd.com/wp-content/uploads/2023/06/KacchiBiryaniMutton_large.webp', h3: 'Mutton Kacchi Biriyani', priceDisplay: '৳ 370' },
+        { name: 'Chicken Bashmoti Rice', price: '430', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcReB-sSBH3MsXN4ti-ztBxoYShquvDkqwI2RQ&s', h3: 'Chicken Bashmoti Rice', priceDisplay: '৳ 430' }
+    ];
+    localStorage.setItem('products', JSON.stringify(products));
+}
+
+function renderProducts() {
+    const container = document.getElementById('products-list');
+    container.innerHTML = '';
+    products.forEach((product, index) => {
+        const card = document.createElement('div');
+        card.className = 'col-md-4 product-card';
+        card.innerHTML = `
+            <img src="${product.img}" alt="${product.name}">
+            <h4>${product.h3}</h4>
+            <p><strong>Name:</strong> ${product.name}</p>
+            <p><strong>Price:</strong> ${product.priceDisplay}</p>
+            <div class="admin-controls">
+                <button class="edit-btn" onclick="editProduct(${index})">Edit</button>
+                <button class="remove-btn" onclick="removeProduct(${index})">Remove</button>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function addNewProduct() {
+    const newProduct = {
+        name: 'New Product',
+        price: '0',
+        img: 'https://via.placeholder.com/150',
+        h3: 'New Product',
+        priceDisplay: '৳ 0'
+    };
+    products.push(newProduct);
+    localStorage.setItem('products', JSON.stringify(products));
+    renderProducts();
+    editProduct(products.length - 1); // Edit the new product immediately
+}
+
+function editProduct(index) {
+    const product = products[index];
+    const card = document.querySelectorAll('.product-card')[index];
+    card.innerHTML = `
+        <input type="text" value="${product.img}" placeholder="Image URL" id="img-${index}">
+        <input type="text" value="${product.h3}" placeholder="Heading" id="h3-${index}">
+        <input type="text" value="${product.name}" placeholder="Name" id="name-${index}">
+        <input type="text" value="${product.price}" placeholder="Price" id="price-${index}">
+        <div class="admin-controls">
+            <button class="save-btn" onclick="saveProduct(${index})">Save</button>
+            <button class="cancel-btn" onclick="renderProducts()">Cancel</button>
+        </div>
+    `;
+}
+
+function saveProduct(index) {
+    const img = document.getElementById(`img-${index}`).value;
+    const h3 = document.getElementById(`h3-${index}`).value;
+    const name = document.getElementById(`name-${index}`).value;
+    const price = document.getElementById(`price-${index}`).value;
+    
+    products[index] = {
+        ...products[index],
+        img,
+        h3,
+        name,
+        price,
+        priceDisplay: `৳ ${price}`
+    };
+    
+    localStorage.setItem('products', JSON.stringify(products));
+    alert('Product updated successfully!');
+    window.location.href = 'index.html'; // Redirect to index.html to auto-update
+}
+
+function removeProduct(index) {
+    if (confirm('Are you sure you want to remove this product?')) {
+        products.splice(index, 1);
+        localStorage.setItem('products', JSON.stringify(products));
+        alert('Product removed successfully!');
+        window.location.href = 'index.html'; // Redirect to index.html to auto-update
+    }
+}
+
+function logout() {
+    localStorage.removeItem('isAdmin');
+    window.location.href = 'index.html';
+}
+
+// Initial render
+renderProducts();
+</script>
+
+</body>
+</html>

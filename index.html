@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Snack Rush</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+<link rel="stylesheet" href="style.css" media="screen" type="text/css" />
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+<script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/2.0.3/jquery.min.js"></script>
+<script type="text/javascript" src="jquery.store.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"></script>
+<style>
+body {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80');
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+    background-repeat: no-repeat;
+    color: white;
+}
+/* Added styles for animated and rounded images */
+.product-top img {
+    border-radius: 15px;
+    transition: transform 0.3s ease;
+}
+.product-top img:hover {
+    transform: scale(1.05);
+}
+/* Styles for featured categories images */
+.featured-categories img {
+    border-radius: 15px;
+    transition: transform 0.3s ease;
+}
+.featured-categories img:hover {
+    transform: scale(1.1);
+}
+/* Filter dropdown */
+.filter-dropdown {
+    margin-bottom: 20px;
+    margin-top: 20px; /* Added gap between search bar and dropdown */
+    text-align: center;
+}
+.filter-dropdown select {
+    padding: 10px 20px;
+    background-color: #32555f;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+}
+.filter-dropdown select:hover {
+    background-color: #32555f;
+}
+/* Background wrapper for image from nav-bar to Item section */
+.background-wrapper {
+    background-image: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80');
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+    background-repeat: no-repeat;
+    position: relative;
+}
+.background-wrapper::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent overlay for readability */
+    z-index: 1;
+}
+.background-wrapper > * {
+    position: relative;
+    z-index: 2;
+}
+/* Navigation link colors: white by default, #7cb1b1 on hover */
+.navbar-nav .nav-link {
+    color: white !important;
+}
+.navbar-nav .nav-link:hover {
+    color: #7cb1b1 !important;
+}
+/* Search bar in navbar */
+.navbar .search-bar-container {
+    position: relative;
+    flex: 1;
+    max-width: 400px;
+    margin: 0 20px;
+}
+.navbar .search-input {
+    width: 100%;
+    padding: 8px 40px 8px 15px;
+    border: 1px solid #ddd;
+    border-radius: 25px;
+    font-size: 14px;
+    background-color: white;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    transition: box-shadow 0.3s ease;
+}
+.navbar .search-input:focus {
+    outline: none;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+.navbar .search-icon {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+    cursor: pointer;
+}
+.navbar .search-icon:hover {
+    color: #4285f4;
+}
+/* Search dropdown */
+.search-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    max-height: 400px;
+    overflow-y: auto;
+    z-index: 1000;
+    display: none;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+.search-dropdown .search-item {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.search-dropdown .search-item:last-child {
+    border-bottom: none;
+}
+.search-dropdown .item-details {
+    flex: 1;
+}
+.search-dropdown .item-details h4 {
+    margin: 0;
+    font-size: 16px;
+    color: #333;
+}
+.search-dropdown .item-details p {
+    margin: 5px 0;
+    color: #666;
+}
+.search-dropdown .add-to-cart {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.search-dropdown .add-to-cart label {
+    margin: 0;
+    font-size: 14px;
+}
+.search-dropdown .add-to-cart input[type="text"] {
+    width: 50px;
+    padding: 5px;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+}
+.search-dropdown .add-to-cart .btn {
+    padding: 5px 10px;
+    background-color: #32555f;
+    color: white;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+}
+.search-dropdown .add-to-cart .btn:hover {
+    background-color: #7cb1b1;
+}
+/* Navbar with overflow visible to keep dropdown in frame */
+.navbar {
+    overflow: visible;
+}
+</style>
+</head>
+
+<body>
+
+<div class="background-wrapper">
+<section id="nav-bar">
+    <nav class="navbar navbar-light">
+        <div class="d-flex w-100 justify-content-between align-items-center">
+            <a class="navbar-brand" href="#" style="color: white;">
+                <img src="https://img.icons8.com/color/48/000000/food.png" alt="Snack Rush Logo" width="80" height="100" class="d-inline-block align-top">
+                <p>Snack Rush</p>
+            </a>
+            <div class="search-bar-container">
+                <input type="text" id="find" placeholder="Search for items (e.g., Burger, Shawarma)" onkeyup="search()" class="search-input">
+                <i class="fa fa-search search-icon"></i>
+                <div id="search-results" class="search-dropdown"></div>
+            </div>
+            <div class="dropdown">
+                <button class="btn btn-link" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="color: rgb(115, 188, 206);">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="dropdown-menu dropdown-menu-right">
+                    <a class="dropdown-item" href="cart.html">Cart</a>
+                    <a class="dropdown-item" href="#services">Our Services</a>
+                    <a class="dropdown-item" href="about.html">About Us</a>
+                    <a class="dropdown-item" href="login.html">Login</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+</div>
+
+<div class="slider">
+    <div id="carouselExampleInterval" class="carousel slide" data-ride="carousel">
+        <div class="carousel-inner">
+            <div class="carousel-item active" data-interval="10000">
+                <img src="https://img.freepik.com/free-psd/food-menu-delicious-pizza-facebook-cover-banner-template_120329-4895.jpg?semt=ais_hybrid&w=740&q=80" class="d-block w-100" alt="..." style="width:auto;height:800px;">
+            </div>
+            <div class="carousel-item" data-interval="2000">
+                <img src="https://www.pizzahutbd.com/attached_images/deals/107/WhatsApp%20Image%202025-07-31%20at%205.52.54%20PM%20(1).jpeg" class="d-block w-100" alt="..." style="width:auto;height:800px;">
+            </div>
+            <div class="carousel-item">
+                <img src="https://www.pizzahutbd.com/attached_images/deals/108/Classic-Combo-2_OLO-Banner.jpg" class="d-block w-100" alt="..." style="width:auto;height:800px;">
+            </div>
+        </div>
+        <a class="carousel-control-prev" href="#carouselExampleInterval" role="button" data-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="sr-only">Previous</span>
+        </a>
+        <a class="carousel-control-next" href="#carouselExampleInterval" role="button" data-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="sr-only">Next</span>
+        </a>
+    </div>
+</div>
+
+<!------Featured Categories----->
+<section class="featured-categories">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSTEDNZEj-PJhWqIeglxMBOpbaK-9-a--adFg&s">
+            </div>
+            <div class="col-md-3">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQS1OAwGTxTLmu6OfJI1GRQuKr0ijBUDUitKQ&s">
+            </div>
+            <div class="col-md-3">
+                <img src="https://lh3.googleusercontent.com/l4YTcC1WPiuJUYdQFUHlzIMQEsy04PXWrP--1SrwhRjl8uJ16ZrtV8SPZ-szd6TK2OoTL6XZmp30T5Ro4jiPqeURgRFTGu2Gt3bc04Nd=w400-rw">
+            </div>
+            <div class="col-md-3">
+                <img src="https://images.pexels.com/photos/12118979/pexels-photo-12118979.jpeg">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!------Filter Section----->
+<section id="filter-section" class="py-4">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="filter-dropdown">
+                    <select id="price-filter" onchange="filterByPrice(this.value)">
+                        <option value="">Select Price Filter</option>
+                        <option value="low">Low Price Items</option>
+                        <option value="high">High Price Items</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+// Array to hold product data
+let products = [];
+
+// Function to initialize products array with frequency from localStorage
+function initProducts() {
+    const productElements = document.querySelectorAll('.Item .col-md-3');
+    productElements.forEach((product, index) => {
+        const desc = product.querySelector('.product-description');
+        if (desc) {
+            const name = desc.getAttribute('data-name');
+            const price = desc.getAttribute('data-price');
+            const imgSrc = product.querySelector('.product-top img').src;
+            const frequency = parseInt(localStorage.getItem(`freq_${name}`)) || 0;
+            products.push({
+                name: name,
+                price: price,
+                img: imgSrc,
+                index: index,
+                frequency: frequency,
+                element: product
+            });
+        }
+    });
+    // Sort products by frequency descending (most added first)
+    products.sort((a, b) => b.frequency - a.frequency);
+    // Reorder DOM elements based on sorted products
+    reorderProducts();
+}
+
+// Function to reorder products in DOM
+function reorderProducts() {
+    const container = document.querySelector('.Item .container');
+    const rows = container.querySelectorAll('.row');
+    // Clear existing rows
+    rows.forEach(row => row.innerHTML = '');
+    // Re-distribute sorted products into rows of 4
+    let currentRow = rows[0];
+    products.forEach((product, index) => {
+        if (index % 4 === 0 && index !== 0) {
+            currentRow = rows[Math.floor(index / 4)];
+        }
+        currentRow.appendChild(product.element);
+    });
+}
+
+// Function to add item to cart and increment frequency
+function addToCart(name, price, qty) {
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    cart.push({ name, price: parseFloat(price), qty: parseInt(qty) });
+    localStorage.setItem('cart', JSON.stringify(cart));
+    // Increment frequency
+    const freqKey = `freq_${name}`;
+    const currentFreq = parseInt(localStorage.getItem(freqKey)) || 0;
+    localStorage.setItem(freqKey, currentFreq + 1);
+    alert('Item added to cart!');
+    window.location.href = 'cart.html'; // Redirect to cart.html
+}
+
+// Search function to show results in dropdown
+function search() {
+    const query = document.getElementById('find').value.toLowerCase();
+    const resultsDiv = document.getElementById('search-results');
+    resultsDiv.innerHTML = '';
+
+    if (query === '') {
+        resultsDiv.style.display = 'none';
+        return;
+    }
+
+    const filteredProducts = products.filter(product => product.name.toLowerCase().includes(query));
+
+    if (filteredProducts.length > 0) {
+        filteredProducts.forEach(product => {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'search-item';
+
+            itemDiv.innerHTML = `
+                <div class="item-details">
+                    <h4>${product.name}</h4>
+                    <p class="product-price">&#2547; ${product.price}</p>
+                </div>
+                <div class="add-to-cart">
+                    <label for="qty-${product.index}">Qty</label>
+                    <input type="text" id="qty-${product.index}" class="qty" value="1" />
+                    <button type="button" class="btn" onclick="addToCart('${product.name}', '${product.price}', document.getElementById('qty-${product.index}').value)">Add to Cart</button>
+                </div>
+            `;
+
+            resultsDiv.appendChild(itemDiv);
+        });
+        resultsDiv.style.display = 'block';
+    } else {
+        resultsDiv.innerHTML = '<div class="search-item"><div class="item-details"><h4>No items found</h4></div></div>';
+        resultsDiv.style.display = 'block';
+    }
+}
+
+// Hide dropdown when clicking outside
+document.addEventListener('click', function(event) {
+    const searchContainer = document.querySelector('.search-bar-container');
+    if (!searchContainer.contains(event.target)) {
+        document.getElementById('search-results').style.display = 'none';
+    }
+});
+
+// Filter function to sort products by price (after recommendation sorting)
+function filterByPrice(order) {
+    if (order === '') return;
+    products.sort((a, b) => {
+        const priceA = parseFloat(a.price);
+        const priceB = parseFloat(b.price);
+        return order === 'low' ? priceA - priceB : priceB - priceA;
+    });
+    reorderProducts();
+}
+
+// Ensure script runs after DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    initProducts();
+});
+</script>
+
+<section class="Item">
+<div id="site">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="product-top">
+                    <img src="https://images.deliveryhero.io/image/fd-bd/Products/8804122.jpg?width=%s">
+                </div>
+                <div class="product-bottom text-center">
+                    <h3>Burger(large)</h3>
+                    <div class="product-description" data-name="Burger(large)" data-price="190">
+                        <p class="product-price">&#2547; 190</p>
+                        <form class="add-to-cart" action="cart.html" data-name="Burger(large)" data-price="190" onsubmit="handleFormSubmit(event, 'Burger(large)', '190')">
+                            <input type="hidden" name="name" value="Burger(large)" />
+                            <input type="hidden" name="price" value="190" />
+                            <div>
+                                <label for="qty-0">Quantity</label>
+                                <input type="text" name="qty" id="qty-0" class="qty" value="1" />
+                            </div>
+                            <p><input type="submit" value="Order Now" class="btn" /></p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="product-top">
+                    <img src="https://www.pizzahutbd.com/attached_images/deals/108/Classic-Combo-2_OLO-Banner.jpg">
+                </div>
+                <div class="product-bottom text-center">
+                    <h3>Classic Combo</h3>
+                    <div class="product-description" data-name="Classic Combo" data-price="999" onsubmit="handleFormSubmit(event, 'Classic Combo', '999')">
+                        <p class="product-price">&#2547; 999</p>
+                        <form class="add-to-cart" action="cart.html" method="get">
+                            <input type="hidden" name="name" value="Classic Combo-2" />
+                            <input type="hidden" name="price" value="999" />
+                            <div>
+                                <label for="qty-1">Quantity</label>
+                                <input type="text" name="qty" id="qty-1" class="qty" value="1" />
+                            </div>
+                            <p><input type="submit" value="Order Now" class="btn" /></p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="product-top">
+                    <img src="https://i.ytimg.com/vi/OFHHau--nys/maxresdefault.jpg">
+                </div>
+                <div class="product-bottom text-center">
+                    <h3>Orosh Biriyani</h3>
+                    <div class="product-description" data-name="Orosh Biriyani" data-price="140" onsubmit="handleFormSubmit(event, 'Orosh Biriyani', '140')">
+                        <p class="product-price">&#2547; 140</p>
+                        <form class="add-to-cart" action="cart.html" method="get">
+                            <input type="hidden" name="name" value="Orosh Biriyani" />
+                            <input type="hidden" name="price" value="140" />
+                            <div>
+                                <label for="qty-1">Quantity</label>
+                                <input type="text" name="qty" id="qty-1" class="qty" value="1" />
+                            </div>
+                            <p><input type="submit" value="Order Now" class="btn" /></p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="product-top">
+                    <img src="https://images.pexels.com/photos/12118979/pexels-photo-12118979.jpeg">
+                </div>
+                <div class="product-bottom text-center">
+                    <h3>Chicken & Fries</h3>
+                    <div class="product-description" data-name="Fried Chicken & French Fries" data-price="320" onsubmit="handleFormSubmit(event, 'Fried Chicken & French Fries', '320')">
+                        <p class="product-price">&#2547; 320</p>
+                        <form class="add-to-cart" action="cart.html" method="get">
+                            <input type="hidden" name="name" value="Fried Chicken & French Fries" />
+                            <input type="hidden" name="price" value="320" />
+                            <div>
+                                <label for="qty-1">Quantity</label>
+                                <input type="text" name="qty" id="qty-1" class="qty" value="1" />
+                            </div>
+                            <p><input type="submit" value="Order Now" class="btn" /></p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-3">
+                <div class="product-top">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSTEDNZEj-PJhWqIeglxMBOpbaK-9-a--adFg&s">
+                </div>
+                <div class="product-bottom text-center">
+                    <h3>Burger(Small)</h3>
+                    <div class="product-description" data-name="Burger(Small)" data-price="130" onsubmit="handleFormSubmit(event, 'Burger(Small)', '130')">
+                        <p class="product-price">&#2547; 130</p>
+                        <form class="add-to-cart" action="cart.html" method="get">
+                            <input type="hidden" name="name" value="Burger(Small)" />
+                            <input type="hidden" name="price" value="130" />
+                            <div>
+                                <label for="qty-1">Quantity</label>
+                                <input type="text" name="qty" id="qty-1" class="qty" value="1" />
+                            </div>
+                            <p><input type="submit" value="Order Now" class="btn" /></p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="product-top">
+                    <img src="https://fishandmeat.hk/wp-content/uploads/2025/05/arabic-chicken-shawarma-sandwich-recipe-1747792750.jpg">
+                </div>
+                <div class="product-bottom text-center">
+                    <h3>Shawarma</h3>
+                    <div class="product-description" data-name="Chicken Shawarma" data-price="110" onsubmit="handleFormSubmit(event, 'Chicken Shawarma', '110')">
+                        <p class="product-price">&#2547; 110</p>
+                        <form class="add-to-cart" action="cart.html" method="get">
+                            <input type="hidden" name="name" value="Chicken Shawarma" />
+                            <input type="hidden" name="price" value="110" />
+                            <div>
+                                <label for="qty-1">Quantity</label>
+                                <input type="text" name="qty" id="qty-1" class="qty" value="1" />
+                            </div>
+                            <p><input type="submit" value="Order Now" class="btn" /></p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <div class="col-md-3">
+                <div class="product-top">
+                    <img src="https://www.pizzahutbd.com/attached_images/deals/107/WhatsApp%20Image%202025-07-31%20at%205.52.54%20PM%20(1).jpeg">
+                </div>
+                <div class="product-bottom text-center">
+                    <h3>4 Pizza Deal</h3>
+                    <div class="product-description" data-name="4 Pizza Deal" data-price="1199" onsubmit="handleFormSubmit(event, '4 Pizza Deal', '1199')">
+                        <p class="product-price">&#2547;1199</p>
+                        <form class="add-to-cart" action="cart.html" method="get">
+                            <input type="hidden" name="name" value="4 Pizza Deal" />
+                            <input type="hidden" name="price" value="1199" />
+                            <div>
+                                <label for="qty-1">Quantity</label>
+                                <input type="text" name="qty" id="qty-1" class="qty" value="1" />
+                            </div>
+							<p><input type="submit" value="Order Now" class="btn" /></p>
+						</form>
+						
+			        </div>
+			    </div>
+			</div>
+
+
+
+			<div class="col-md-3">
+			<div class="product-top">
+				<img src="https://tarasmulticulturaltable.com/wp-content/uploads/2019/07/Meat-Filled-Momos-9-of-10.jpg">
+			</div>
+			
+			
+			<div class="product-bottom text-center">
+			    <h3>Momos</h3>
+			     <div class="product-description" data-name="Momos" data-price="140" onsubmit="handleFormSubmit(event, 'Momos', '140')">
+				
+				    <p class="product-price">&#2547; 140</p>
+				    <form class="add-to-cart" action="cart.html" method="get">
+                    <input type="hidden" name="name" value="Momos" />
+                            <input type="hidden" name="price" value="140" />
+							<div>
+								<label for="qty-1">Quantity</label>
+								<input type="text" name="qty" id="qty-1" class="qty" value="1" />
+							</div>
+							<p><input type="submit" value="Order Now" class="btn" /></p>
+						</form>
+						
+			        </div>
+			    </div>
+			</div>
+            
+            
+		</div>
+
+            <div class="row">
+            <div class="col-md-3">
+                <div class="product-top">
+                    <img src="https://www.gimmesomeoven.com/wp-content/uploads/2023/06/Zaatar-Salad-8-1.jpg">
+                </div>
+                <div class="product-bottom text-center">
+                    <h3>Avocado Salad</h3>
+                    <div class="product-description" data-name="Avocado Salad" data-price="320" onsubmit="handleFormSubmit(event, 'Avocado Salad', '320')">
+                        <p class="product-price">&#2547; 320</p>
+                        <form class="add-to-cart" action="cart.html" method="get">
+                            <input type="hidden" name="name" value="Avocado Salad" />
+                            <input type="hidden" name="price" value="320" />
+                            <div>
+                                <label for="qty-1">Quantity</label>
+                                <input type="text" name="qty" id="qty-1" class="qty" value="1" />
+                            </div>
+                            <p><input type="submit" value="Order Now" class="btn" /></p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="product-top">
+                    <img src="https://www.averiecooks.com/wp-content/uploads/2019/01/chickenriceveg-2.jpg">
+                </div>
+                <div class="product-bottom text-center">
+                    <h3>Chicken, Rice, and Vegetable Skillet</h3>
+                    <div class="product-description" data-name="Chicken, Rice, and Vegetable Skillet" data-price="280" onsubmit="handleFormSubmit(event, 'Chicken, Rice, and Vegetable Skillet', '280')">
+                        <p class="product-price">&#2547; 280</p>
+                        <form class="add-to-cart" action="cart.html" method="get">
+                            <input type="hidden" name="name" value="Chicken, Rice, and Vegetable Skillet" />
+                            <input type="hidden" name="price" value="280" />
+                            <div>
+                                <label for="qty-1">Quantity</label>
+                                <input type="text" name="qty" id="qty-1" class="qty" value="1" />
+                            </div>
+                            <p><input type="submit" value="Order Now" class="btn" /></p>
+                     </form>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="col-md-3">
+            <div class="product-top">
+                <img src="https://www.carolinescooking.com/wp-content/uploads/2016/01/vegetable-egg-fried-rice-photo-1.jpg">
+            </div>
+            <div class="product-bottom text-center">
+                <h3>Vegetable Egg Fried Rice</h3>
+                <div class="product-description" data-name="Vegetable Egg Fried Rice" data-price="220" onsubmit="handleFormSubmit(event, 'Vegetable Egg Fried Rice', '220')">
+                    <p class="product-price">&#2547; 220</p>
+                    <form class="add-to-cart" action="cart.html" method="get">
+                        <input type="hidden" name="name" value="Vegetable Egg Fried Rice" />
+                        <input type="hidden" name="price" value="220" />
+                        <div>
+                            <label for="qty-1">Quantity</label>
+                            <input type="text" name="qty" id="qty-1" class="qty" value="1" />
+                        </div>
+                        <p><input type="submit" value="Order Now" class="btn" /></p>
+                    </form>
+                </div>
+            </div>
+        </div>
+            
+        <div class="col-md-3">
+            <div class="product-top">
+                <img src="https://omnivorescookbook.com/wp-content/uploads/2023/06/230515_Vegetable-Fried-Rice_550.jpg">
+            </div>
+            <div class="product-bottom text-center">
+                <h3>Vegetable Fried Rice</h3>
+                <div class="product-description" data-name="Vegetable Fried Rice" data-price="120" onsubmit="handleFormSubmit(event, 'Vegetable Fried Rice', '120')">
+                    <p class="product-price">&#2547; 120</p>
+                    <form class="add-to-cart" action="cart.html" method="get">
+                        <input type="hidden" name="name" value="Vegetable Fried Rice" />
+                        <input type="hidden" name="price" value="120" />
+                        <div>
+                            <label for="qty-1">Quantity</label>
+                            <input type="text" name="qty" id="qty-1" class="qty" value="1" />
+                        </div>
+                        <p><input type="submit" value="Order Now" class="btn" /></p>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+	</div>
+            <div class="row">
+            <div class="col-md-3">
+                <div class="product-top">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSuoUvKzwdfm1i2M5xOuMcnBx5pJQb6M2DCyg&s">
+                </div>
+                <div class="product-bottom text-center">
+                    <h3>Haji Biriyani</h3>
+                    <div class="product-description" data-name="Haji Biriyani" data-price="320" onsubmit="handleFormSubmit(event, 'Haji Biriyani', '160')">
+                        <p class="product-price">&#2547; 160</p>
+                        <form class="add-to-cart" action="cart.html" method="get">
+                            <input type="hidden" name="name" value="Haji Biriyani" />
+                            <input type="hidden" name="price" value="160" />
+                            <div>
+                                <label for="qty-1">Quantity</label>
+                                <input type="text" name="qty" id="qty-1" class="qty" value="1" />
+                            </div>
+                            <p><input type="submit" value="Order Now" class="btn" /></p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="product-top">
+                    <img src="https://static.toiimg.com/thumb/54308405.cms?imgsize=510571&width=800&height=800">
+                </div>
+                <div class="product-bottom text-center">
+                    <h3>Chicken Dum Biriyani</h3>
+                    <div class="product-description" data-name="Chicken Dum Biriyani" data-price="280" onsubmit="handleFormSubmit(event, 'Chicken Dum Biriyani', '380')">
+                        <p class="product-price">&#2547; 380</p>
+                        <form class="add-to-cart" action="cart.html" method="get">
+                            <input type="hidden" name="name" value="Chicken Dum Biriyani" />
+                            <input type="hidden" name="price" value="380" />
+                            <div>
+                                <label for="qty-1">Quantity</label>
+                                <input type="text" name="qty" id="qty-1" class="qty" value="1" />
+                            </div>
+                            <p><input type="submit" value="Order Now" class="btn" /></p>
+                     </form>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="col-md-3">
+            <div class="product-top">
+                <img src="https://salsabd.com/wp-content/uploads/2023/06/KacchiBiryaniMutton_large.webp">
+            </div>
+            <div class="product-bottom text-center">
+                <h3>Mutton Kacchi Biriyani</h3>
+                <div class="product-description" data-name="Mutton Kacchi Biriyani" data-price="370" onsubmit="handleFormSubmit(event, 'Mutton Kacchi Biriyani', '370')">
+                    <p class="product-price">&#2547; 370</p>
+                    <form class="add-to-cart" action="cart.html" method="get">
+                        <input type="hidden" name="name" value="Mutton Kacchi Biriyani" />
+                        <input type="hidden" name="price" value="370" />
+                        <div>
+                            <label for="qty-1">Quantity</label>
+                            <input type="text" name="qty" id="qty-1" class="qty" value="1" />
+                        </div>
+                        <p><input type="submit" value="Order Now" class="btn" /></p>
+                    </form>
+                </div>
+            </div>
+        </div>
+            
+        <div class="col-md-3">
+            <div class="product-top">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcReB-sSBH3MsXN4ti-ztBxoYShquvDkqwI2RQ&s">
+            </div>
+            <div class="product-bottom text-center">
+                <h3>Chicken Bashmoti Rice</h3>
+                <div class="product-description" data-name="Chicken Bashmoti Rice" data-price="120" onsubmit="handleFormSubmit(event, 'Chicken Bashmoti Rice', '430')">
+                    <p class="product-price">&#2547; 430</p>
+                    <form class="add-to-cart" action="cart.html" method="get">
+                        <input type="hidden" name="name" value="Chicken Bashmoti Rice" />
+                        <input type="hidden" name="price" value="430" />
+                        <div>
+                            <label for="qty-1">Quantity</label>
+                            <input type="text" name="qty" id="qty-1" class="qty" value="1" />
+                        </div>
+                        <p><input type="submit" value="Order Now" class="btn" /></p>
+                    </form>
+                </div>
+            </div>
+        </div>
+</div>
+</section>
+
+
+	
+
+	
+
+		
+<!------Services Section------->		
+	<section id="services">
+	
+		<div class="container">
+			<h1>Our Services</h1>
+			<div class="row services" >
+				<div class= "col-md-4 text-center">
+					<div class="icon">
+					<i class="fa fa-phone"></i>
+					</div>
+					<h3> 24/7 Support</h3>
+					<p>on order related queries</p>
+				</div>
+			
+				<div class="col-md-4 text-center">
+					<div class="icon">
+					<i class="fa fa-shopping-cart"></i>
+					</div>
+					<h3> Delivery within 15 minute</h3>
+					<p>of your order</p>
+				</div>
+			
+				<div class="col-md-4 text-center">
+					<div class="icon">
+					<i class="fa fa-truck"></i>
+					</div>
+					<h3>Get free delivery</h3>
+					<p>on orders above 999৳</p>
+				</div>
+			</div>
+		</div>
+	
+	</section>
+	
+
+
+<!------Contact------------>	
+<section id="contact">	
+	
+	<div class="container">
+		<h1>Contact Us</h1>
+		<div class="row">
+			<div class="col-md-6">
+				<form class="contact-form" id="contact-form">
+				<div class="form-group">
+				<input type="text" class="form-control" id="contact-name" placeholder="Name" required>
+				</div>
+				<div class="form-group">
+				<input type="tel" class="form-control" id="contact-phone" placeholder="Phone" required>
+				</div>
+				<div class="form-group">
+				<input type="email" class="form-control" id="contact-email" placeholder="Email" required>
+				</div>
+				<div class="form-group">
+				<textarea class="form-control" id="contact-message" rows="4" placeholder="Message" required></textarea>
+				</div>
+			
+				<button type="submit" class="btn btn-primary">Submit</button>
+				</form>
+			</div>
+			<div class="col-md-6 contact-info">
+				<div class="follow"><b><i class="fa fa-map-marker"></i>  </b>Chawkbazar,Chittagong,Bangladesh</div>
+				<div class="follow"><b><i class="fa fa-mobile"></i>  </b>(+880)1619332020</div>
+				<div class="follow"><b><i class="fa fa-envelope"></i>  </b>mantakasadman@gmail.com</div>
+				
+				
+				<div class="follow"><label><b>Get Social </b></label>
+				<a href="https://www.facebook.com/mantakasadman.3/"><i class="fa fa-facebook"></i></a>
+				<a href="https://www.youtube.com/@muntakasadman"><i class="fa fa-youtube-play"></i></a>
+				<a href="https://twitter.com/login"><i class="fa fa-twitter"></i></a>
+				<a href="https://myaccount.google.com/"><i class="fa fa-google-plus"></i></a>
+				
+				</div>
+			</div>
+			
+		</div>
+
+	</div>
+
+</section>
+<footer class="footer">
+    <div class="container">
+        <p class="text-center">&copy; 2025 Md Mantaka Sadman. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+// Handle contact form submission to SheetDB API
+$(document).ready(function() {
+    $('#contact-form').on('submit', function(e) {
+        e.preventDefault(); // Prevent default form submission
+
+        // Collect form data
+        const name = $('#contact-name').val().trim();
+        const phone = $('#contact-phone').val().trim();
+        const email = $('#contact-email').val().trim();
+        const message = $('#contact-message').val().trim();
+
+        // Validate required fields
+        if (!name || !phone || !email || !message) {
+            alert('Please fill in all required fields.');
+            return;
+        }
+
+        // Prepare data for SheetDB
+        const contactData = [{
+            'Name': name,
+            'Phone': phone,
+            'Email': email,
+            'Message': message
+        }];
+
+        // SheetDB API endpoint
+        const apiUrl = 'https://sheetdb.io/api/v1/nky56scww151v';
+
+        // Send data to SheetDB
+        $.ajax({
+            url: apiUrl,
+            type: 'POST',
+            contentType: 'application/json',
+            headers: {
+                'Authorization': 'Bearer YOUR_API_KEY' // Add your API key if required
+            },
+            data: JSON.stringify(contactData),
+            success: function(response) {
+                alert('Message sent successfully!');
+                $('#contact-form')[0].reset(); // Clear form
+            },
+            error: function(xhr, status, error) {
+                console.error('Error submitting to SheetDB:', xhr.responseText, status, error);
+                alert('Failed to send message. Error: ' + xhr.status + ' - ' + xhr.responseText + '. Check console for details.');
+            }
+        });
+    });
+});
+</script>
+
+</div>
+</div>
+
+</section>
+
+</body>
+</html>

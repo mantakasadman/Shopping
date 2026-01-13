@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Checkout</title>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="style.css" media="screen" type="text/css" />
+<script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/2.0.3/jquery.min.js"></script>
+<script type="text/javascript" src="jquery.store.js"></script>
+<style>
+body {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80');
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+    background-repeat: no-repeat;
+    color: white;
+}
+</style>
+</head>
+
+<body id="checkout-page">
+
+<div id="site">
+	<header id="masthead">
+		<h1></h1>
+	</header>
+	<div id="content">
+		<h1>Checkout</h1>
+			<table id="checkout-cart" class="shopping-cart">
+			  <thead>
+				<tr>
+					<th scope="col">Item</th>
+					<th scope="col">Quantity</th>
+					<th scope="col">Price</th>
+				</tr>
+			  </thead>
+			  <tbody>
+			  
+			  </tbody>
+			</table>
+		 <div id="pricing">
+			<p id="sub-total">
+				<strong>Subtotal</strong>: <span id="stotal"></span>
+			</p>
+			<p id="delivery-charge">
+				<strong>Delivery Charge</strong>: <span id="dcharge">৳0</span>
+			</p>
+			<p id="grand-total">
+				<strong>Total</strong>: <span id="gtotal"></span>
+			</p>
+		 </div>
+		 
+		 <form action="order.html" method="post" id="checkout-order-form">
+		 	<h2>Your Details</h2>
+		 	
+		 	<fieldset id="fieldset-billing">
+		 		<legend>Billing</legend>
+		 		<div>
+		 			<label for="name">Name</label>
+		 			<input type="text" name="name" id="name" data-type="string" data-message="This field cannot be empty" required />
+		 		</div>
+		 		<div>
+		 			<label for="phone">Phone</label>
+		 			<input type="text" name="phone" id="phone" data-type="string" data-message="This field cannot be empty" required />
+		 		</div>
+		 		<div>
+		 			<label for="location">Location(Thana)</label>
+		 			<select name="location" id="location" data-type="string" data-message="This field cannot be empty" required>
+		 				<option value="">Select</option>
+		 				<option value="Chawkbazar">Chawkbazar</option>
+						<option value="Panchlish">Panchlish</option>
+						<option value="2nogate">2noGate</option>
+		 				<option value="Khulshi">Khulshi</option>
+		 			</select>
+		 		</div>
+		 		<div>
+		 			<label for="address">Address Details</label>
+		 			<input type="text" name="address" id="address" data-type="string" data-message="This field cannot be empty" required />
+		 		</div>
+		 		<div>
+		 			<label for="zip">ZIP Code</label>
+		 			<input type="text" name="zip" id="zip" data-type="string" data-message="This field cannot be empty" required />
+		 		</div>
+		 		
+			</fieldset>
+		 	
+		 	
+		 	
+		 	<p><input type="submit" id="submit-order" value="Submit" class="btn" /></p>
+		 
+		 </form>
+	</div>
+
+	
+</div>
+
+<script>
+function displayCart() {
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const cartItems = document.querySelector('#checkout-cart tbody');
+    const totalSpan = document.getElementById('stotal');
+    cartItems.innerHTML = '';
+    let total = 0;
+
+    cart.forEach((item) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${item.name}</td>
+            <td>${item.qty}</td>
+            <td>&#2547; ${item.price}</td>
+        `;
+        cartItems.appendChild(row);
+        total += item.price * item.qty;
+    });
+
+    totalSpan.textContent = `৳ ${total.toFixed(2)}`;
+    // Update grand total initially (delivery charge is 0)
+    const deliveryCharge = 0;
+    const grandTotal = total + deliveryCharge;
+    document.getElementById('gtotal').textContent = `৳ ${grandTotal.toFixed(2)}`;
+}
+
+// Handle form submission to SheetDB API
+$(document).ready(function() {
+    // Update totals when location changes
+    $('#location').on('change', function() {
+        const location = $(this).val();
+        let charge = 0;
+        if (location === 'Panchlish') charge = 50;
+        else if (location === '2nogate') charge = 30;
+        else if (location === 'Khulshi') charge = 40;
+        // Chawkbazar is 0
+
+        $('#dcharge').text('৳' + charge);
+
+        // Get current subtotal
+        const subtotal = parseFloat($('#stotal').text().replace('&#2547;', '').replace('৳', '')) || 0;
+        const grandTotal = subtotal + charge;
+        $('#gtotal').text('৳' + grandTotal);
+    });
+
+    $('#checkout-order-form').on('submit', function(e) {
+        e.preventDefault(); // Prevent default form submission
+
+        // Collect user details
+        const name = $('#name').val().trim();
+        const phone = $('#phone').val().trim();
+        const location = $('#location').val().trim();
+        const address = $('#address').val().trim();
+        const zip = $('#zip').val().trim();
+
+        // Validate required fields
+        if (!name || !phone || !location || !address || !zip) {
+            alert('Please fill in all required fields.');
+            return;
+        }
+
+        // Get delivery charge and grand total
+        const deliveryCharge = parseFloat($('#dcharge').text().replace('৳', '')) || 0;
+        const grandTotal = parseFloat($('#gtotal').text().replace('৳', '')) || 0;
+
+        // Prepare data array
+        const orderData = [];
+
+        // Add item rows with only item data
+        $('#checkout-cart tbody tr').each(function() {
+            const item = $(this).find('td').eq(0).text().trim(); // Item column
+            const quantity = $(this).find('td').eq(1).text().trim(); // Quantity column
+            const price = $(this).find('td').eq(2).text().trim(); // Price column
+
+            if (item && quantity && price) {
+                orderData.push({
+                    'Name': '',
+                    'Phone': '',
+                    'ZIP': '',
+                    'Delivery Charge': '',
+                    'Grand Total': '',
+                    'Item': item,
+                    'Quantity': quantity,
+                    'Price(per Product)': price,
+                    'Location': '',
+                    'Address': ''
+                });
+            }
+        });
+
+        if (orderData.length === 0) { // No items
+            alert('Your cart is empty. Add items before submitting.');
+            return;
+        }
+
+        // Add summary row with order data at the end
+        orderData.push({
+            'Name': name,
+            'Phone': phone,
+            'ZIP': zip,
+            'Delivery Charge': '৳' + deliveryCharge,
+            'Grand Total': '৳' + grandTotal,
+            'Item': 'Order Summary',
+            'Quantity': '',
+            'Price(per Product)': '',
+            'Location': location,
+            'Address': address
+        });
+
+        // SheetDB API endpoint
+        const apiUrl = 'https://sheetdb.io/api/v1/wxlzhsiu2rarc';
+
+        console.log('Sending data:', orderData); // Debug log
+
+        // Send data to SheetDB (replace API_KEY with actual key)
+        $.ajax({
+            url: apiUrl,
+            type: 'POST',
+            contentType: 'application/json',
+            headers: {
+                'Authorization': 'Bearer YOUR_API_KEY' // REQUIRED: Replace with SheetDB API key
+            },
+            data: JSON.stringify(orderData), // Send array of objects
+            success: function(response) {
+                console.log('Success response:', response);
+                alert('Order submitted successfully!');
+                // Save delivery charge to localStorage for bill page
+                localStorage.setItem('deliveryCharge', deliveryCharge);
+                // Redirect to order confirmation page
+                window.location.href = 'order.html';
+            },
+            error: function(xhr, status, error) {
+                console.error('Error submitting to SheetDB:', xhr.responseText, status, error);
+                alert('Failed to submit order. Error: ' + xhr.status + ' - ' + xhr.responseText + '. Check console for details.');
+            }
+        });
+    });
+
+    // Display cart on page load
+    displayCart();
+});
+</script>
+
+</body>
+</html>
